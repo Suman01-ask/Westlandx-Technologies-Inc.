@@ -9,6 +9,3 @@ password  =  "your_password"
 
 logging.info("Configuration values initialized.")
 
-
-
-
