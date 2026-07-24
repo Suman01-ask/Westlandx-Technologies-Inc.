@@ -9,3 +9,6 @@ password  =  "your_password"
 
 logging.info("Configuration values initialized.")
 
+
+# is there scope of global variables in this project?
+
