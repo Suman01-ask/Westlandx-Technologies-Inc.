@@ -29,8 +29,9 @@ def main():
     
      #for deternminig the each employee roles and their access to the specific needs for the company.
      # define the logic for create_app function to initialize the flask application and load config module.
-
+    employees = []
     for employee in employees:
+        
         if employee.role == 'admin':
             admin_dashboard()
         else:
