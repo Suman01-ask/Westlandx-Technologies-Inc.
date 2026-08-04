@@ -1,17 +1,24 @@
 # hey do you understand the requirements of the project? 
 
 import os
-import sys
 import logging
 from flask import Flask
 
+
 def user_dashboard():
-    # Placeholder for user dashboard functionality
-    pass
+    """Return the default dashboard payload for a regular employee."""
+    return {
+        "dashboard": "user",
+        "allowed_sections": ["profile", "leave", "attendance"],
+    }
+
 
 def admin_dashboard():
-    # Placeholder for admin dashboard functionality
-    pass
+    """Return the default dashboard payload for an admin employee."""
+    return {
+        "dashboard": "admin",
+        "allowed_sections": ["profile", "leave", "attendance", "employee_management"],
+    }
 
 def create_app():
     app = Flask(__name__)
@@ -24,34 +31,63 @@ def create_app():
     return app
 
 
+def determine_employee_access(employee):
+    """Return the dashboard payload for a single employee."""
+    role = getattr(employee, 'role', None)
+    if role is None and isinstance(employee, dict):
+        role = employee.get('role', 'user')
+    if role is None:
+        role = 'user'
+
+    return admin_dashboard() if role.lower() == 'admin' else user_dashboard()
+
+
+def finding_employe_roles(employees):
+    """Return a role lookup map for employee entries."""
+    role_map = {}
+    for employee in employees:
+        name = getattr(employee, 'name', None)
+        role = getattr(employee, 'role', None)
+        if isinstance(employee, dict):
+            name = employee.get('name', 'unknown')
+            role = employee.get('role', 'user')
+
+        role_map[name] = role or 'user'
+    return role_map
+
+
+def access_control(employees):
+    """Provide a simple role-based access control summary."""
+    access_data = []
+    for employee in employees:
+        name = getattr(employee, 'name', None)
+        role = getattr(employee, 'role', None)
+        if isinstance(employee, dict):
+            name = employee.get('name', 'unknown')
+            role = employee.get('role', 'user')
+
+        access_data.append({
+            'employee': name,
+            'role': role or 'user',
+            'dashboard': determine_employee_access(employee),
+        })
+    return access_data
+
+
 def main():
     app = create_app()
-    
-     #for deternminig the each employee roles and their access to the specific needs for the company.
-     # define the logic for create_app function to initialize the flask application and load config module.
-    employees = []
-    for employee in employees:
-        
-        if employee.role == 'admin':
-            admin_dashboard()
-        else:
-            user_dashboard()
 
+    employees = [
+        {'name': 'Alice', 'role': 'admin'},
+        {'name': 'Bob', 'role': 'user'},
+    ]
 
-    def determine_employee_access():
-        #for one user, bring defined elemenets in one function.
-        pass
+    role_map = finding_employe_roles(employees)
+    access_data = access_control(employees)
 
-def finding_employe_roles():
-    # Placeholder for finding employee roles functionality
-    # set the logic for finding the employee roles and their access to the specific needs for the company.
-    pass
-
-def access_control():
-    #i will put my code here for access control based on the roles of the employees and their access to the specific needs for the company.
-    # define access_control function to manage the access of the employee based on their roles and the specific needs of the company.
-
-    pass
+    logging.info('employee roles found: %s', role_map)
+    logging.info('access control summary: %s', access_data)
+    return app
 
 
 
