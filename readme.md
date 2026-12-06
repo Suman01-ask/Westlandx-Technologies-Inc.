@@ -152,7 +152,7 @@ Business Discovery & Requirement Analysis
 
 ---
 
-# Developed By
+# innovation By
 
 **THExTHEORY**
 
